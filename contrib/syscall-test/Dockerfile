@@ -1,4 +1,8 @@
-FROM debian:bullseye-slim
+# syntax=docker/dockerfile:1
+
+ARG BASE_DEBIAN_DISTRO=trixie
+
+FROM debian:${BASE_DEBIAN_DISTRO}-slim
 RUN apt-get update && apt-get install -y gcc libc6-dev --no-install-recommends
 
 COPY . /usr/src/
@@ -13,4 +17,4 @@ RUN gcc -g -Wall -static userns.c -o /usr/bin/userns-test \
 	&& gcc -g -Wall -static socket.c -o /usr/bin/socket-test \
 	&& gcc -g -Wall -static raw.c -o /usr/bin/raw-test
 
-RUN [ "$(uname -m)" = "x86_64" ] && gcc -s -m32 -nostdlib exit32.s -o /usr/bin/exit32-test || true
+RUN [ "$(uname -m)" = "x86_64" ] && gcc -s -m32 -nostdlib -static exit32.s -o /usr/bin/exit32-test || true
